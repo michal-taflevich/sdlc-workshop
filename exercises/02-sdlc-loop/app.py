@@ -5,7 +5,7 @@ import pandas as pd
 import streamlit as st
 
 from poll import store
-from poll.core import create_poll, leaders, percentages, tally, total_votes, vote
+from poll.core import create_poll, leaders, percentages, ranking, tally, total_votes, vote
 
 st.set_page_config(page_title="Live Poll", page_icon="🗳️")
 st.title("🗳️ Live Poll")
@@ -59,6 +59,10 @@ bars = base.mark_bar(color=blue)
 labels = base.mark_text(baseline="bottom", dy=-4, fontSize=14, color=blue)
 labels = labels.encode(text="Label:N")
 st.altair_chart(bars + labels, width="stretch")
+for option, count in ranking(poll):
+    unit = "vote" if count == 1 else "votes"
+    # U+2068/U+2069 isolate the name, so a right-to-left name keeps its place in the line.
+    st.markdown(f"\u2068{option}\u2069 — {count} {unit}")
 st.caption(f"{total_votes(poll)} votes so far")
 
 if st.button("Reset poll"):

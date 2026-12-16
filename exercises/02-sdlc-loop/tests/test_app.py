@@ -100,7 +100,23 @@ def test_chart_writes_names_horizontally_and_the_label_above_each_bar():
         assert layer["encoding"]["x"]["axis"]["labelExpr"] == "split(datum.label, ' ')"
 
 
-def test_there_is_no_results_list_under_the_chart():
+def list_lines(app):
+    lines = [element.value for element in app.markdown if " — " in element.value]
+    # Each name is direction-isolated, so a Hebrew name does not swap places with the count.
+    assert all(line.startswith("\u2068") and "\u2069 — " in line for line in lines)
+    return [line.replace("\u2068", "").replace("\u2069", "") for line in lines]
+
+
+def test_list_under_the_chart_shows_vote_counts_only():
     app = create_and_vote(["Pizza", "Sushi"], ["Sushi"])
 
-    assert not any("%" in element.value for element in app.markdown)
+    assert list_lines(app) == ["Sushi — 1 vote", "Pizza — 0 votes"]
+
+
+def test_list_is_sorted_by_votes_and_ties_keep_creation_order():
+    app = create_and_vote(["Pizza", "Sushi", "Salad"], ["Salad", "Salad", "Sushi", "Sushi"])
+
+    assert list_lines(app) == ["Sushi — 2 votes", "Salad — 2 votes", "Pizza — 0 votes"]
+    kinds = [element.type for element in app.main.children.values()]
+    chart_at = kinds.index("vega_lite_chart")
+    assert kinds[chart_at + 1 : chart_at + 5] == ["markdown"] * 3 + ["caption"]

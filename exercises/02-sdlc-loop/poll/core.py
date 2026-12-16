@@ -67,3 +67,8 @@ def leaders(poll: Poll) -> list[str]:
         return []
     top = max(poll["votes"].values())
     return [option for option, count in tally(poll) if count == top]
+
+
+def ranking(poll: Poll) -> list[tuple[str, int]]:
+    """Vote counts per option, most votes first. Equal counts keep their creation order."""
+    return sorted(tally(poll), key=lambda item: item[1], reverse=True)
