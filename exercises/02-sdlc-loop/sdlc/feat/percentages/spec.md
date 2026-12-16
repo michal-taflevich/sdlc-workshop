@@ -15,12 +15,12 @@ In scope:
 - A pure function in `poll/core.py` that gives each option's percentage of the vote.
 - A pure function in `poll/core.py` that gives the leading option(s).
 - A results list in `app.py`, under the existing bar chart: one line per option with its
-  votes, its percentage and 🏆 for the leader(s).
+  votes, its percentage and 🏆 for the leader(s), sorted from the highest share to the lowest.
 - Tests first in `tests/test_core.py` for every rule below, and a wiring check in
   `tests/test_app.py`.
 
 Out of scope:
-- Sorting results by votes or percentage (results stay in creation order).
+- Re-ordering the bar chart (only the results list is sorted).
 - Closing a poll or showing a "final" result (that is feature #2 in `FEATURES.md`).
 - Decimal percentages.
 - Changing the bar chart itself, or the existing `N votes so far` caption.
@@ -36,8 +36,10 @@ Out of scope:
 4. Given a poll with zero votes, every option's percentage is 0 and there is no leader.
 5. Given a poll with votes, the leaders are every option with the highest vote count: one
    option when it is alone at the top, all of them when several share it.
-6. Percentages and leaders come back in the order the options were created, whatever the
-   counts.
+6. The results list is ordered by vote count, highest first (so also by percentage), and
+   re-orders as votes come in. Options with equal votes keep the order they were created
+   in; with zero votes the list is in creation order. Example: Pizza 1, Sushi 3, Salad 1
+   → Sushi, Pizza, Salad.
 7. Computing percentages or leaders leaves the input poll unchanged.
 8. In the app, under the bar chart, each option shows as one line,
    `<option> — <n> votes · <p>%`, followed by ` 🏆` for each leader. One vote reads
@@ -53,7 +55,8 @@ Out of scope:
 | Zero votes | Every option shows `0%`, no 🏆 | Nobody voted, so there is no winner; no division by zero |
 | Tie for the lead | 🏆 on every option with the highest count | No arbitrary pick; one simple rule covers two-, three- and all-way ties |
 | Only one option has votes | That option gets 🏆 | Follows from the "highest count" rule |
-| Result order | Creation order, never re-sorted | The poll is always live, so sorted rows would jump around while people vote; 🏆 already shows the leader |
+| Result order | Highest vote count first, live | Changed after trying the app: seeing the ranking matters more than rows staying put |
+| Equal votes | Creation order among themselves | No arbitrary pick, and rows only move when the counts differ |
 | Where it shows | A list under the existing bar chart | Keeps the chart's picture and adds exact numbers; `st.bar_chart` can't easily label bars |
 | `1 vote` vs `1 votes` in the new list | Singular for exactly one | Reads correctly; the existing caption is left as is (out of scope) |
 | Unknown or invalid input | No new validation | Functions take a `Poll` built by `create_poll`/`vote`, which already guarantee its shape |
