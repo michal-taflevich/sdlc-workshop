@@ -102,8 +102,8 @@ Added after the spec was revised on 2026-12-16. Replaces the results list of tas
 
 - [x] /sdlc:spec: approved 2026-12-16 after 5 questions
 - [x] /sdlc:plan: 2 tasks
-- [x] /sdlc:build: tasks 1-3 done
-- [x] /sdlc:test: 9 criteria mapped, app wiring gaps closed with 2 tests
+- [x] /sdlc:build: tasks 1-4 done
+- [x] /sdlc:test: rerun for task 4, list tests replaced by chart tests
 - [ ] /sdlc:review
 - [ ] /sdlc:code-simplify
 
@@ -124,3 +124,7 @@ Added after the spec was revised on 2026-12-16. Replaces the results list of tas
 - 2026-12-16 20:11 · task 3 GREEN · shortened the line; `uv run python -m pytest -q` → 37 passed; `uv run python -m ruff check .` → All checks passed!
 - 2026-12-16 20:14 · test gap pass · `uv run python -m pytest -q` → 39 passed; `uv run python -m ruff check .` → All checks passed!
 - 2026-12-16 20:14 · test gap pass · mutation check on a scratch copy of `app.py`: one tied leader, wrong plural, unsorted list, no chart, sorted chart → all 5 caught
+- 2026-12-16 20:20 · task 4 RED · `uv run python -m pytest -q` → 4 failed (the new chart tests), 30 passed (expected)
+- 2026-12-16 20:20 · task 4 GREEN · `uv run python -m pytest -q` → 34 passed; `uv run python -m ruff check .` → All checks passed!
+- 2026-12-16 20:20 · task 4 browser check · labels drawn black, unreadable on the dark theme; added a failing colour assertion → 1 failed, 33 passed (RED), set `color="#808495"` → 34 passed; ruff E501 in `app.py:51`
+- 2026-12-16 20:21 · task 4 GREEN · line split; `uv run python -m pytest -q` → 34 passed; `uv run python -m ruff check .` → All checks passed!; browser (dark theme, seeded poll 3/3/1/0): names horizontal, 43% 🏆, 43% 🏆, 14%, 0% above the bars

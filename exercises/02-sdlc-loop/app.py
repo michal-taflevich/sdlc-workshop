@@ -1,10 +1,11 @@
 """Streamlit view. Keep it thin: load state, call poll.core, render."""
 
+import altair as alt
 import pandas as pd
 import streamlit as st
 
 from poll import store
-from poll.core import create_poll, leaders, percentages, ranking, tally, total_votes, vote
+from poll.core import create_poll, leaders, percentages, tally, total_votes, vote
 
 st.set_page_config(page_title="Live Poll", page_icon="🗳️")
 st.title("🗳️ Live Poll")
@@ -34,14 +35,23 @@ with st.form("vote"):
         store.save(vote(poll, choice))
         st.rerun()
 
-results = pd.DataFrame(tally(poll), columns=["Option", "Votes"]).set_index("Option")
-st.bar_chart(results)
+results = pd.DataFrame(tally(poll), columns=["Option", "Votes"])
 winners = leaders(poll)
-shares = dict(percentages(poll))
-for option, count in ranking(poll):
-    trophy = " 🏆" if option in winners else ""
-    unit = "vote" if count == 1 else "votes"
-    st.markdown(f"{option} — {count} {unit} · {shares[option]}%{trophy}")
+results["Label"] = [
+    f"{percent}% 🏆" if option in winners else f"{percent}%"
+    for option, percent in percentages(poll)
+]
+# Leave room above the tallest bar for its label.
+top = max(1, results["Votes"].max() * 1.15)
+base = alt.Chart(results).encode(
+    x=alt.X("Option:N", sort=None, title=None, axis=alt.Axis(labelAngle=0)),
+    y=alt.Y("Votes:Q", scale=alt.Scale(domain=[0, top]), axis=alt.Axis(tickMinStep=1)),
+)
+bars = base.mark_bar()
+# Grey reads on both the light and the dark theme; the default black does not.
+labels = base.mark_text(baseline="bottom", dy=-4, fontSize=14, color="#808495")
+labels = labels.encode(text="Label:N")
+st.altair_chart(bars + labels, width="stretch")
 st.caption(f"{total_votes(poll)} votes so far")
 
 if st.button("Reset poll"):

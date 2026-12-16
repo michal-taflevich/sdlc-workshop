@@ -1,6 +1,7 @@
 """A smoke test of the Streamlit view. Logic is tested in test_core.py; this only checks
 that the UI is wired to it."""
 
+import json
 from pathlib import Path
 
 import pyarrow.ipc
@@ -46,85 +47,54 @@ def test_invalid_poll_shows_an_error():
     assert store.load() is None
 
 
-def test_results_list_shows_votes_and_percentages():
+def create_and_vote(options, choices=()):
     app = run_app()
     app.text_input[0].input("Lunch?")
-    app.text_area[0].input("Pizza\nSushi")
+    app.text_area[0].input("\n".join(options))
     app.button[0].click().run()
-
-    app.radio[0].set_value("Sushi")
-    app.button[0].click().run()
-
-    lines = [element.value for element in app.markdown]
-    assert "Pizza — 0 votes · 0%" in lines
-    assert "Sushi — 1 vote · 100% 🏆" in lines
-
-
-def test_results_list_marks_the_leader_with_a_trophy():
-    app = run_app()
-    app.text_input[0].input("Lunch?")
-    app.text_area[0].input("Pizza\nSushi")
-    app.button[0].click().run()
-
-    assert not any("🏆" in element.value for element in app.markdown)
-
-    app.radio[0].set_value("Sushi")
-    app.button[0].click().run()
-
-    lines = [element.value for element in app.markdown]
-    assert "Pizza — 0 votes · 0%" in lines
-    assert "Sushi — 1 vote · 100% 🏆" in lines
-
-
-def test_results_list_is_sorted_by_votes():
-    app = run_app()
-    app.text_input[0].input("Lunch?")
-    app.text_area[0].input("Pizza\nSushi")
-    app.button[0].click().run()
-
-    app.radio[0].set_value("Sushi")
-    app.button[0].click().run()
-
-    lines = [element.value for element in app.markdown if " · " in element.value]
-    assert [line.split(" — ")[0] for line in lines] == ["Sushi", "Pizza"]
-
-
-def result_lines(app):
-    return [element.value for element in app.markdown if " · " in element.value]
-
-
-def test_results_list_handles_ties_and_plurals_and_reorders():
-    app = run_app()
-    app.text_input[0].input("Lunch?")
-    app.text_area[0].input("Pizza\nSushi\nSalad")
-    app.button[0].click().run()
-
-    assert [line.split(" — ")[0] for line in result_lines(app)] == ["Pizza", "Sushi", "Salad"]
-
-    for choice in ["Salad", "Salad", "Sushi", "Sushi"]:
+    for choice in choices:
         app.radio[0].set_value(choice)
         app.button[0].click().run()
-
-    assert result_lines(app) == [
-        "Sushi — 2 votes · 50% 🏆",
-        "Salad — 2 votes · 50% 🏆",
-        "Pizza — 0 votes · 0%",
-    ]
+    return app
 
 
-def test_results_list_sits_under_an_unchanged_bar_chart():
-    app = run_app()
-    app.text_input[0].input("Lunch?")
-    app.text_area[0].input("Pizza\nSushi")
-    app.button[0].click().run()
-    app.radio[0].set_value("Sushi")
-    app.button[0].click().run()
+def chart(app):
+    """The chart's spec and its rows, read from what Streamlit sends to the page."""
+    proto = app.get("vega_lite_chart")[0].proto
+    rows = pyarrow.ipc.open_stream(proto.datasets[0].data.data).read_pandas()
+    return json.loads(proto.spec), rows[["Option", "Votes", "Label"]].values.tolist()
 
-    kinds = [element.type for element in app.main.children.values()]
-    chart = kinds.index("vega_lite_chart")
-    assert kinds[chart + 1 : chart + 4] == ["markdown", "markdown", "caption"]
 
-    # Streamlit internals: the data sent to the chart, still in creation order.
-    data = app.get("vega_lite_chart")[0].proto.datasets[0].data.data
-    sent = pyarrow.ipc.open_stream(data).read_pandas()
-    assert sent[["Option", "Votes"]].values.tolist() == [["Pizza", 0], ["Sushi", 1]]
+def test_chart_labels_every_bar_with_zero_percent_before_any_vote():
+    _, rows = chart(create_and_vote(["Pizza", "Sushi"]))
+
+    assert rows == [["Pizza", 0, "0%"], ["Sushi", 0, "0%"]]
+
+
+def test_chart_labels_show_percentages_and_a_trophy_on_every_leader():
+    app = create_and_vote(["Pizza", "Sushi", "Salad"], ["Salad", "Salad", "Sushi", "Sushi"])
+
+    _, rows = chart(app)
+
+    assert rows == [["Pizza", 0, "0%"], ["Sushi", 2, "50% 🏆"], ["Salad", 2, "50% 🏆"]]
+
+
+def test_chart_writes_names_horizontally_and_the_label_above_each_bar():
+    spec, _ = chart(create_and_vote(["Pizza", "Sushi"], ["Sushi"]))
+
+    bars, labels = spec["layer"]
+    assert bars["mark"]["type"] == "bar"
+    assert labels["mark"]["type"] == "text"
+    assert labels["mark"]["baseline"] == "bottom"
+    assert labels["encoding"]["text"]["field"] == "Label"
+    # The default text colour is black, which vanishes on the dark theme.
+    assert labels["mark"]["color"] == "#808495"
+    for layer in (bars, labels):
+        assert layer["encoding"]["x"]["axis"]["labelAngle"] == 0
+        assert layer["encoding"]["x"]["sort"] is None
+
+
+def test_there_is_no_results_list_under_the_chart():
+    app = create_and_vote(["Pizza", "Sushi"], ["Sushi"])
+
+    assert not any("%" in element.value for element in app.markdown)
