@@ -90,6 +90,9 @@ def test_chart_writes_names_horizontally_and_the_label_above_each_bar():
     # The default text colour is black, which vanishes on the dark theme.
     assert labels["mark"]["color"] == "#808495"
     for layer in (bars, labels):
+        # Bar heights are the vote counts.
+        assert layer["encoding"]["x"]["field"] == "Option"
+        assert layer["encoding"]["y"]["field"] == "Votes"
         assert layer["encoding"]["x"]["axis"]["labelAngle"] == 0
         assert layer["encoding"]["x"]["sort"] is None
         # Long names wrap instead of being cut off or hidden.
