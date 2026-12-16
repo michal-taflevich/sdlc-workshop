@@ -15,12 +15,11 @@ In scope:
 - A pure function in `poll/core.py` that gives the leading option(s).
 - The bar chart in `app.py`: option names written horizontally under the bars, and above
   each bar its percentage and 🏆 for the leader(s).
-- Removing the results list under the chart, and the `ranking()` function that only it used.
+- A results list in `app.py`, under the chart, sorted from the most votes to the fewest.
 - Tests first for every rule below, and a wiring check in `tests/test_app.py`.
 
 Out of scope:
 - Sorting the chart (bars stay in the order the options were created).
-- Showing per-option vote counts as text.
 - Closing a poll or showing a "final" result (that is feature #2 in `FEATURES.md`).
 - Decimal percentages.
 - Changing the existing `N votes so far` caption.
@@ -43,7 +42,11 @@ Out of scope:
    is `<p>%`, followed by ` 🏆` for each leader. Example: `43% 🏆` above the Pizza bar.
    A bar with no votes shows `0%` just above the baseline.
 9. Bar heights are still the vote counts, and the `N votes so far` caption is unchanged.
-10. There is no results list under the chart.
+10. Under the chart, each option also shows as one line, `<option> — <n> votes`. One vote
+    reads `1 vote`. Example: `Pizza — 3 votes`. The percentage and 🏆 are only on the chart,
+    so nothing is written twice.
+11. The list is ordered by vote count, highest first, and re-orders as votes come in.
+    Options with equal votes keep the order they were created in. The bars do not move.
 
 ## Edge cases and decisions
 
@@ -55,7 +58,7 @@ Out of scope:
 | Tie for the lead | 🏆 on every option with the highest count | No arbitrary pick; one simple rule covers two-, three- and all-way ties |
 | Only one option has votes | That option gets 🏆 | Follows from the "highest count" rule |
 | Where it shows | Above each bar; the name stays under it | Changed after trying the app: the number sits on the bar it describes |
-| Results list | Removed | It repeated what the chart now shows |
+| Results list | Back under the chart, most votes first | Wanted next to the chart: it shows the vote counts and the ranking, without repeating the percentage or 🏆 |
 | Bar order | Creation order | Bars would jump around while people vote; 🏆 already shows the leader |
 | Unknown or invalid input | No new validation | Functions take a `Poll` built by `create_poll`/`vote`, which already guarantee its shape |
 

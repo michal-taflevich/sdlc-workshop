@@ -87,6 +87,16 @@ Added after the spec was revised on 2026-12-16. Replaces the results list of tas
   in a browser.
 - Files: `app.py`, `tests/test_app.py`, `poll/core.py`, `tests/test_core.py`
 
+### Task 5: Bring the list back, with vote counts only
+
+Added after the spec was revised on 2026-12-16.
+
+- Acceptance criteria: `ranking()` returns `(option, votes)`, most votes first, equal counts
+  in creation order, poll unchanged (spec #7, #11). Under the chart, one line per option,
+  `<option> — <n> votes`, `1 vote` in the singular, no percentage or 🏆 (spec #10).
+- Test that proves it: `tests/test_core.py` for `ranking()`; `tests/test_app.py` for the lines.
+- Files: `poll/core.py`, `tests/test_core.py`, `app.py`, `tests/test_app.py`
+
 ## Risks
 
 - **Rounding by float or `round()`.** Halves would round to even or drift (1 of 8 → 12).
