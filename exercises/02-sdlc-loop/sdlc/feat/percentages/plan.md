@@ -128,3 +128,4 @@ Added after the spec was revised on 2026-12-16. Replaces the results list of tas
 - 2026-12-16 20:20 · task 4 GREEN · `uv run python -m pytest -q` → 34 passed; `uv run python -m ruff check .` → All checks passed!
 - 2026-12-16 20:20 · task 4 browser check · labels drawn black, unreadable on the dark theme; added a failing colour assertion → 1 failed, 33 passed (RED), set `color="#808495"` → 34 passed; ruff E501 in `app.py:51`
 - 2026-12-16 20:21 · task 4 GREEN · line split; `uv run python -m pytest -q` → 34 passed; `uv run python -m ruff check .` → All checks passed!; browser (dark theme, seeded poll 3/3/1/0): names horizontal, 43% 🏆, 43% 🏆, 14%, 0% above the bars
+- 2026-12-16 20:29 · review fixes 1-5 · `uv run python -m pytest -q` → 34 passed; `uv run python -m ruff check .` → All checks passed!; browser, seeded poll with long names: light theme (1000px) and dark theme (375px) show wrapped names and blue labels
