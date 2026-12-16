@@ -142,3 +142,4 @@ Added after the spec was revised on 2026-12-16.
 - 2026-12-16 20:33 · task 5 browser check · Hebrew names swapped places with the count; added a failing direction-isolation assertion → 2 failed, 37 passed (RED), isolated the name → 39 passed; browser shows correct order
 - 2026-12-16 20:33 · task 5 GREEN · `uv run python -m pytest -q` → 39 passed; `uv run python -m ruff check .` → All checks passed!
 - 2026-12-16 20:35 · code-simplify · `uv run python -m pytest -q` → 39 passed, no test edited; `uv run python -m ruff check .` → All checks passed!
+- 2026-12-16 20:35 · pr gate G4 · `uv run python -m pytest -q` → 39 passed; `uv run python -m ruff check .` → All checks passed!
