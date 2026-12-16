@@ -44,7 +44,13 @@ results["Label"] = [
 # Leave room above the tallest bar for its label.
 top = max(1, results["Votes"].max() * 1.15)
 base = alt.Chart(results).encode(
-    x=alt.X("Option:N", sort=None, title=None, axis=alt.Axis(labelAngle=0)),
+    x=alt.X(
+        "Option:N",
+        sort=None,
+        title=None,
+        # One word per line, and never hide a name, so long names stay readable.
+        axis=alt.Axis(labelAngle=0, labelOverlap=False, labelExpr="split(datum.label, ' ')"),
+    ),
     y=alt.Y("Votes:Q", scale=alt.Scale(domain=[0, top]), axis=alt.Axis(tickMinStep=1)),
 )
 bars = base.mark_bar()

@@ -92,6 +92,9 @@ def test_chart_writes_names_horizontally_and_the_label_above_each_bar():
     for layer in (bars, labels):
         assert layer["encoding"]["x"]["axis"]["labelAngle"] == 0
         assert layer["encoding"]["x"]["sort"] is None
+        # Long names wrap instead of being cut off or hidden.
+        assert layer["encoding"]["x"]["axis"]["labelOverlap"] is False
+        assert layer["encoding"]["x"]["axis"]["labelExpr"] == "split(datum.label, ' ')"
 
 
 def test_there_is_no_results_list_under_the_chart():
