@@ -78,10 +78,16 @@ better after each task.
 
 - [x] /sdlc:spec: approved 2026-12-16 after 5 questions
 - [x] /sdlc:plan: 2 tasks
-- [ ] /sdlc:build
+- [x] /sdlc:build: task 1 done
 - [ ] /sdlc:test
 - [ ] /sdlc:review
 - [ ] /sdlc:code-simplify
 
 ## Test evidence
+
+- 2026-12-16 20:00 · task 1 RED · `uv run python -m pytest tests/test_core.py -q` → 1 error: `ImportError: cannot import name 'percentages'` (expected)
+- 2026-12-16 20:00 · task 1 GREEN core · `uv run python -m pytest tests/test_core.py -q` → 18 passed
+- 2026-12-16 20:01 · task 1 RED app · `uv run python -m pytest tests/test_app.py -q` → 1 failed (`test_results_list_shows_votes_and_percentages`, line not on page), 2 passed (expected)
+- 2026-12-16 20:01 · task 1 GREEN · `uv run python -m pytest -q` → 25 passed; `uv run python -m ruff check .` → B905 `zip()` without `strict=` in `app.py:39`
+- 2026-12-16 20:01 · task 1 GREEN · added `strict=True`; `uv run python -m pytest -q` → 25 passed; `uv run python -m ruff check .` → All checks passed!
 
