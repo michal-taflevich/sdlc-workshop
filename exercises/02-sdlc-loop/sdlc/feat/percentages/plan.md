@@ -75,6 +75,18 @@ Added after the spec was revised on 2026-12-16.
   option, its line comes first.
 - Files: `poll/core.py`, `tests/test_core.py`, `app.py`, `tests/test_app.py`
 
+### Task 4: Show percentage and 🏆 above each bar
+
+Added after the spec was revised on 2026-12-16. Replaces the results list of tasks 1-3.
+
+- Acceptance criteria: an Altair chart with bars in creation order, names horizontal,
+  `<p>%` (plus 🏆 for leaders) above each bar (spec #6, #8, #9); no list under the chart
+  (spec #10); `ranking()` and its tests removed.
+- Test that proves it: `tests/test_app.py` reads the chart sent to the page: labels for zero
+  votes and for a tie, data order, horizontal axis, no list. Placement is checked by hand
+  in a browser.
+- Files: `app.py`, `tests/test_app.py`, `poll/core.py`, `tests/test_core.py`
+
 ## Risks
 
 - **Rounding by float or `round()`.** Halves would round to even or drift (1 of 8 → 12).
