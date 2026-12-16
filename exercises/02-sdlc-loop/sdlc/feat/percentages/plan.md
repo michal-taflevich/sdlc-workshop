@@ -91,7 +91,7 @@ Added after the spec was revised on 2026-12-16.
 - [x] /sdlc:spec: approved 2026-12-16 after 5 questions
 - [x] /sdlc:plan: 2 tasks
 - [x] /sdlc:build: tasks 1-3 done
-- [ ] /sdlc:test
+- [x] /sdlc:test: 9 criteria mapped, app wiring gaps closed with 2 tests
 - [ ] /sdlc:review
 - [ ] /sdlc:code-simplify
 
@@ -110,3 +110,5 @@ Added after the spec was revised on 2026-12-16.
 - 2026-12-16 20:10 · task 3 RED · `uv run python -m pytest tests/test_core.py -q` → 1 collection error, `ranking` not yet defined; `uv run python -m pytest tests/test_app.py -q` → 1 failed (`test_results_list_is_sorted_by_votes`), 4 passed (expected)
 - 2026-12-16 20:10 · task 3 GREEN · `uv run python -m pytest -q` → 37 passed; `uv run python -m ruff check .` → E501 line too long in `app.py:43`
 - 2026-12-16 20:11 · task 3 GREEN · shortened the line; `uv run python -m pytest -q` → 37 passed; `uv run python -m ruff check .` → All checks passed!
+- 2026-12-16 20:14 · test gap pass · `uv run python -m pytest -q` → 39 passed; `uv run python -m ruff check .` → All checks passed!
+- 2026-12-16 20:14 · test gap pass · mutation check on a scratch copy of `app.py`: one tied leader, wrong plural, unsorted list, no chart, sorted chart → all 5 caught

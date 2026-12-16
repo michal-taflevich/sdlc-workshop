@@ -3,6 +3,7 @@ that the UI is wired to it."""
 
 from pathlib import Path
 
+import pyarrow.ipc
 import pytest
 from streamlit.testing.v1 import AppTest
 
@@ -86,3 +87,44 @@ def test_results_list_is_sorted_by_votes():
 
     lines = [element.value for element in app.markdown if " · " in element.value]
     assert [line.split(" — ")[0] for line in lines] == ["Sushi", "Pizza"]
+
+
+def result_lines(app):
+    return [element.value for element in app.markdown if " · " in element.value]
+
+
+def test_results_list_handles_ties_and_plurals_and_reorders():
+    app = run_app()
+    app.text_input[0].input("Lunch?")
+    app.text_area[0].input("Pizza\nSushi\nSalad")
+    app.button[0].click().run()
+
+    assert [line.split(" — ")[0] for line in result_lines(app)] == ["Pizza", "Sushi", "Salad"]
+
+    for choice in ["Salad", "Salad", "Sushi", "Sushi"]:
+        app.radio[0].set_value(choice)
+        app.button[0].click().run()
+
+    assert result_lines(app) == [
+        "Sushi — 2 votes · 50% 🏆",
+        "Salad — 2 votes · 50% 🏆",
+        "Pizza — 0 votes · 0%",
+    ]
+
+
+def test_results_list_sits_under_an_unchanged_bar_chart():
+    app = run_app()
+    app.text_input[0].input("Lunch?")
+    app.text_area[0].input("Pizza\nSushi")
+    app.button[0].click().run()
+    app.radio[0].set_value("Sushi")
+    app.button[0].click().run()
+
+    kinds = [element.type for element in app.main.children.values()]
+    chart = kinds.index("vega_lite_chart")
+    assert kinds[chart + 1 : chart + 4] == ["markdown", "markdown", "caption"]
+
+    # Streamlit internals: the data sent to the chart, still in creation order.
+    data = app.get("vega_lite_chart")[0].proto.datasets[0].data.data
+    sent = pyarrow.ipc.open_stream(data).read_pandas()
+    assert sent[["Option", "Votes"]].values.tolist() == [["Pizza", 0], ["Sushi", 1]]
