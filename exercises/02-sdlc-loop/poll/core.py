@@ -53,7 +53,7 @@ def percentages(poll: Poll) -> list[tuple[str, int]]:
     """
     total = total_votes(poll)
     if total == 0:
-        return [(option, 0) for option, _ in tally(poll)]
+        return [(option, 0) for option in poll["options"]]
     # Integer form of floor(100 * count / total + 0.5): exact, unlike round() or floats.
     return [(option, (200 * count + total) // (2 * total)) for option, count in tally(poll)]
 

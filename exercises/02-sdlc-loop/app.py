@@ -56,8 +56,10 @@ base = alt.Chart(results).encode(
 # Streamlit's own chart blue for each theme, used for the bars and their labels alike.
 blue = "#0068c9" if st.context.theme.type == "light" else "#83c9ff"
 bars = base.mark_bar(color=blue)
-labels = base.mark_text(baseline="bottom", dy=-4, fontSize=14, color=blue)
-labels = labels.encode(text="Label:N")
+labels = (
+    base.mark_text(baseline="bottom", dy=-4, fontSize=14, color=blue)
+    .encode(text="Label:N")
+)
 st.altair_chart(bars + labels, width="stretch")
 for option, count in ranking(poll):
     unit = "vote" if count == 1 else "votes"
