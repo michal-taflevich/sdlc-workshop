@@ -53,9 +53,10 @@ base = alt.Chart(results).encode(
     ),
     y=alt.Y("Votes:Q", scale=alt.Scale(domain=[0, top]), axis=alt.Axis(tickMinStep=1)),
 )
-bars = base.mark_bar()
-# Grey reads on both the light and the dark theme; the default black does not.
-labels = base.mark_text(baseline="bottom", dy=-4, fontSize=14, color="#808495")
+# Streamlit's own chart blue for each theme, used for the bars and their labels alike.
+blue = "#0068c9" if st.context.theme.type == "light" else "#83c9ff"
+bars = base.mark_bar(color=blue)
+labels = base.mark_text(baseline="bottom", dy=-4, fontSize=14, color=blue)
 labels = labels.encode(text="Label:N")
 st.altair_chart(bars + labels, width="stretch")
 st.caption(f"{total_votes(poll)} votes so far")

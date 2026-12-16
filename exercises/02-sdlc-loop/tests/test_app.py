@@ -87,8 +87,8 @@ def test_chart_writes_names_horizontally_and_the_label_above_each_bar():
     assert labels["mark"]["type"] == "text"
     assert labels["mark"]["baseline"] == "bottom"
     assert labels["encoding"]["text"]["field"] == "Label"
-    # The default text colour is black, which vanishes on the dark theme.
-    assert labels["mark"]["color"] == "#808495"
+    # The labels share the bars' blue, so they can be read (default black cannot, on dark).
+    assert labels["mark"]["color"] == bars["mark"]["color"] == "#83c9ff"
     for layer in (bars, labels):
         # Bar heights are the vote counts.
         assert layer["encoding"]["x"]["field"] == "Option"
