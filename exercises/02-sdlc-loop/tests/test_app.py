@@ -56,4 +56,20 @@ def test_results_list_shows_votes_and_percentages():
 
     lines = [element.value for element in app.markdown]
     assert "Pizza — 0 votes · 0%" in lines
-    assert "Sushi — 1 vote · 100%" in lines
+    assert "Sushi — 1 vote · 100% 🏆" in lines
+
+
+def test_results_list_marks_the_leader_with_a_trophy():
+    app = run_app()
+    app.text_input[0].input("Lunch?")
+    app.text_area[0].input("Pizza\nSushi")
+    app.button[0].click().run()
+
+    assert not any("🏆" in element.value for element in app.markdown)
+
+    app.radio[0].set_value("Sushi")
+    app.button[0].click().run()
+
+    lines = [element.value for element in app.markdown]
+    assert "Pizza — 0 votes · 0%" in lines
+    assert "Sushi — 1 vote · 100% 🏆" in lines

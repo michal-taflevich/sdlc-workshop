@@ -56,3 +56,14 @@ def percentages(poll: Poll) -> list[tuple[str, int]]:
         return [(option, 0) for option, _ in tally(poll)]
     # Integer form of floor(100 * count / total + 0.5): exact, unlike round() or floats.
     return [(option, (200 * count + total) // (2 * total)) for option, count in tally(poll)]
+
+
+def leaders(poll: Poll) -> list[str]:
+    """The options with the most votes, in the order the options were created.
+
+    Every option tied at the top is a leader. A poll with no votes has no leader.
+    """
+    if total_votes(poll) == 0:
+        return []
+    top = max(poll["votes"].values())
+    return [option for option, count in tally(poll) if count == top]

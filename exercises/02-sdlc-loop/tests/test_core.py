@@ -1,6 +1,6 @@
 import pytest
 
-from poll.core import create_poll, percentages, tally, total_votes, vote
+from poll.core import create_poll, leaders, percentages, tally, total_votes, vote
 
 
 def make_poll():
@@ -121,5 +121,42 @@ def test_percentages_leave_the_poll_unchanged():
     before = {**poll, "options": list(poll["options"]), "votes": dict(poll["votes"])}
 
     percentages(poll)
+
+    assert poll == before
+
+
+def test_leaders_is_the_option_with_the_most_votes():
+    poll = poll_with_votes({"Pizza": 1, "Sushi": 3, "Salad": 2})
+
+    assert leaders(poll) == ["Sushi"]
+
+
+def test_leaders_includes_every_option_tied_at_the_top_in_creation_order():
+    poll = poll_with_votes({"Pizza": 3, "Sushi": 1, "Salad": 3})
+
+    assert leaders(poll) == ["Pizza", "Salad"]
+
+
+def test_leaders_is_every_option_when_all_are_tied():
+    poll = poll_with_votes({"Pizza": 2, "Sushi": 2, "Salad": 2})
+
+    assert leaders(poll) == ["Pizza", "Sushi", "Salad"]
+
+
+def test_leaders_is_the_only_option_with_votes():
+    poll = poll_with_votes({"Pizza": 0, "Sushi": 0, "Salad": 1})
+
+    assert leaders(poll) == ["Salad"]
+
+
+def test_leaders_is_empty_with_no_votes():
+    assert leaders(make_poll()) == []
+
+
+def test_leaders_leaves_the_poll_unchanged():
+    poll = poll_with_votes({"Pizza": 1, "Sushi": 2})
+    before = {**poll, "options": list(poll["options"]), "votes": dict(poll["votes"])}
+
+    leaders(poll)
 
     assert poll == before

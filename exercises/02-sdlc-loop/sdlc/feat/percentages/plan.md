@@ -78,7 +78,7 @@ better after each task.
 
 - [x] /sdlc:spec: approved 2026-12-16 after 5 questions
 - [x] /sdlc:plan: 2 tasks
-- [x] /sdlc:build: task 1 done
+- [x] /sdlc:build: tasks 1-2 done
 - [ ] /sdlc:test
 - [ ] /sdlc:review
 - [ ] /sdlc:code-simplify
@@ -91,3 +91,7 @@ better after each task.
 - 2026-12-16 20:01 · task 1 GREEN · `uv run python -m pytest -q` → 25 passed; `uv run python -m ruff check .` → B905 `zip()` without `strict=` in `app.py:39`
 - 2026-12-16 20:01 · task 1 GREEN · added `strict=True`; `uv run python -m pytest -q` → 25 passed; `uv run python -m ruff check .` → All checks passed!
 
+- 2026-12-16 20:05 · task 2 RED · `uv run python -m pytest tests/test_core.py -q` → 1 error: `ImportError: cannot import name 'leaders'` (expected)
+- 2026-12-16 20:06 · task 2 GREEN core · `uv run python -m pytest tests/test_core.py -q` → 24 passed
+- 2026-12-16 20:06 · task 2 RED app · `uv run python -m pytest tests/test_app.py -q` → 1 failed (`test_results_list_marks_the_leader_with_a_trophy`), 3 passed (expected)
+- 2026-12-16 20:06 · task 2 GREEN · `uv run python -m pytest -q` → 32 passed; `uv run python -m ruff check .` → All checks passed! (the task 1 app assertion for the Sushi line now expects 🏆, per spec #8)
