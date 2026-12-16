@@ -4,29 +4,23 @@ Spec: [spec.md](spec.md)
 
 ## Approach
 
-Two vertical slices. Each one adds one pure function to `poll/core.py` (tests first in
-`tests/test_core.py`) and shows its result in `app.py`, so the app is usable and visibly
-better after each task.
+The plan changed as the spec was revised while trying the app. What was built:
 
-- **`poll/core.py`** gets two functions, shaped like the existing `tally()`:
-  - `percentages(poll) -> list[tuple[str, int]]`: `(option, whole percent)` in creation
-    order.
-  - `leaders(poll) -> list[str]`: the options with the highest count, in creation order;
-    `[]` when there are no votes.
-  - Rounding is done with integer arithmetic, `(200 * votes + total) // (2 * total)`,
-    which rounds halves up exactly. No `round()` (it rounds halves to even) and no floats
-    (`12.5` can land just under or over the half).
-  - Both functions only read the poll; they return new lists and never mutate it.
-- **`app.py`** stays thin: under the existing `st.bar_chart`, one `st.markdown` line per
-  option, built from `tally`, `percentages` and `leaders`. Formatting the line (the
-  `votes`/`vote` wording, the `·`, the ` 🏆`) is presentation and stays in the view; the
-  rules (shares, rounding, who leads) live in core.
-- **`tests/test_app.py`** gets one wiring check per task, not logic tests.
-- Nothing changes in `poll/store.py`, the bar chart, or the `N votes so far` caption.
+- **`poll/core.py`** has three pure functions shaped like `tally()`: `percentages()` (whole
+  numbers, halves rounded up with integer arithmetic), `leaders()` (everyone at the top, none
+  with zero votes) and `ranking()` (most votes first, ties in creation order).
+- **`app.py`** draws an Altair chart: bars in creation order, names horizontal and wrapped,
+  `<p>%` plus 🏆 above each bar in the theme's chart blue. Under it, one line per option from
+  `ranking()`: `<option> — <n> votes`, with the name direction-isolated for Hebrew.
+- **`tests/test_app.py`** checks the wiring only: the data and settings sent to the chart,
+  and the list lines.
+- `poll/store.py` and the `N votes so far` caption are unchanged.
 
 ## Tasks
 
 ### Task 1: Show each option's percentage under the chart
+
+Superseded on screen by tasks 4 and 5; the core functions remain.
 
 - Acceptance criteria:
   - `percentages()` returns whole percentages, halves rounded up, never adjusted to sum
@@ -44,6 +38,8 @@ better after each task.
 - Files: `poll/core.py`, `tests/test_core.py`, `app.py`, `tests/test_app.py`
 
 ### Task 2: Mark the leader(s) with 🏆
+
+Superseded on screen by tasks 4 and 5; the core functions remain.
 
 - Acceptance criteria:
   - `leaders()` returns every option with the highest count, in creation order: one
@@ -64,6 +60,8 @@ better after each task.
 - Run the app by hand: create a poll, vote, see percentages and 🏆 move as votes come in.
 
 ### Task 3: List results from the most votes to the fewest
+
+Superseded on screen by tasks 4 and 5; the core functions remain.
 
 Added after the spec was revised on 2026-12-16.
 
@@ -99,22 +97,22 @@ Added after the spec was revised on 2026-12-16.
 
 ## Risks
 
-- **Rounding by float or `round()`.** Halves would round to even or drift (1 of 8 → 12).
-  Caught by the 1-of-8 test; avoided by integer arithmetic.
-- **Division by zero on a new poll.** Caught by the zero-votes tests in both tasks.
-- **Smoke test indexes shift.** `test_app.py` reads `app.caption[0]`; adding the list as
-  captions would break it. The list uses `st.markdown`, and the existing caption test
-  stays as it is.
-- **Markdown formatting in option names.** An option like `*Pizza*` would render
-  italic in `st.markdown`. Cosmetic only, dummy data; noted, not fixed in this feature.
+- **Rounding by float or `round()`.** Covered by the 1-of-8 test; integer arithmetic is used.
+- **Division by zero on a new poll.** Covered by the zero-votes tests.
+- **Test reads Streamlit internals.** The chart test decodes the data sent to the page, so a
+  Streamlit upgrade could break it.
+- **Browser-only problems.** Colour, wrapping and text direction passed the tests while being
+  wrong on screen; check the page by eye after any visual change.
+- **Markdown in option names.** A name like `*Pizza*` or `# Pizza` can render wrongly in the
+  list. Dummy data only; noted, not fixed in this feature.
 
 ## SDLC command coverage
 
 - [x] /sdlc:spec: approved 2026-12-16 after 5 questions
-- [x] /sdlc:plan: 2 tasks
-- [x] /sdlc:build: tasks 1-4 done
+- [x] /sdlc:plan: 5 tasks (2 planned, 3 added with spec revisions)
+- [x] /sdlc:build: tasks 1-5 done
 - [x] /sdlc:test: rerun for task 4, list tests replaced by chart tests
-- [ ] /sdlc:review
+- [x] /sdlc:review: 6 findings, 6 fixed (task 5 was built after the review)
 - [ ] /sdlc:code-simplify
 
 ## Test evidence
@@ -139,3 +137,7 @@ Added after the spec was revised on 2026-12-16.
 - 2026-12-16 20:20 · task 4 browser check · labels drawn black, unreadable on the dark theme; added a failing colour assertion → 1 failed, 33 passed (RED), set `color="#808495"` → 34 passed; ruff E501 in `app.py:51`
 - 2026-12-16 20:21 · task 4 GREEN · line split; `uv run python -m pytest -q` → 34 passed; `uv run python -m ruff check .` → All checks passed!; browser (dark theme, seeded poll 3/3/1/0): names horizontal, 43% 🏆, 43% 🏆, 14%, 0% above the bars
 - 2026-12-16 20:29 · review fixes 1-5 · `uv run python -m pytest -q` → 34 passed; `uv run python -m ruff check .` → All checks passed!; browser, seeded poll with long names: light theme (1000px) and dark theme (375px) show wrapped names and blue labels
+- 2026-12-16 20:32 · task 5 RED · `uv run python -m pytest -q` → 1 collection error (`ranking` missing); `tests/test_app.py` → 2 failed, 5 passed (expected)
+- 2026-12-16 20:32 · task 5 GREEN · `uv run python -m pytest -q` → 39 passed; `uv run python -m ruff check .` → All checks passed!
+- 2026-12-16 20:33 · task 5 browser check · Hebrew names swapped places with the count; added a failing direction-isolation assertion → 2 failed, 37 passed (RED), isolated the name → 39 passed; browser shows correct order
+- 2026-12-16 20:33 · task 5 GREEN · `uv run python -m pytest -q` → 39 passed; `uv run python -m ruff check .` → All checks passed!

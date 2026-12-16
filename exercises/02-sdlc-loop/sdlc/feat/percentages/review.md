@@ -10,4 +10,4 @@ Reviewed 2026-12-16 by the `code-reviewer` agent in a fresh context: `main...fea
 | 3 | Important | `pyproject.toml:12` | `app.py` imports `altair`, which is only installed through Streamlit | Declare `altair>=5` and refresh `uv.lock` | fixed |
 | 4 | Important | `pyproject.toml:12` | `streamlit>=1.30` is likely too low for `width="stretch"` (not checked against an old release) | Raise the floor to the release that added it | fixed |
 | 5 | Suggestion | `app.py:52` | The grey label is below WCAG AA contrast on the light theme (calculated, not viewed) | Pick the colour by theme, or accept and note it | fixed |
-| 6 | Suggestion | `sdlc/feat/percentages/plan.md` | Approach, risks and the task count still describe the removed results list | Update the plan text | open |
+| 6 | Suggestion | `sdlc/feat/percentages/plan.md` | Approach, risks and the task count still describe the removed results list | Update the plan text | fixed |
