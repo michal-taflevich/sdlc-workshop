@@ -63,6 +63,18 @@ better after each task.
 - `uv run python -m pytest -q` and `uv run python -m ruff check .` both pass.
 - Run the app by hand: create a poll, vote, see percentages and 🏆 move as votes come in.
 
+### Task 3: List results from the most votes to the fewest
+
+Added after the spec was revised on 2026-12-16.
+
+- Acceptance criteria: a new pure `ranking()` returns `(option, votes)` sorted by votes,
+  highest first; equal counts keep creation order; the poll is unchanged (spec #6, #7).
+  The app's results list follows that order; the bar chart is unchanged (spec #9).
+- Test that proves it: `tests/test_core.py`: sorted by votes; ties and zero votes keep
+  creation order; input unchanged. `tests/test_app.py`: after a vote for the second
+  option, its line comes first.
+- Files: `poll/core.py`, `tests/test_core.py`, `app.py`, `tests/test_app.py`
+
 ## Risks
 
 - **Rounding by float or `round()`.** Halves would round to even or drift (1 of 8 → 12).
