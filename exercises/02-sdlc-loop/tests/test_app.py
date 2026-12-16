@@ -73,3 +73,16 @@ def test_results_list_marks_the_leader_with_a_trophy():
     lines = [element.value for element in app.markdown]
     assert "Pizza — 0 votes · 0%" in lines
     assert "Sushi — 1 vote · 100% 🏆" in lines
+
+
+def test_results_list_is_sorted_by_votes():
+    app = run_app()
+    app.text_input[0].input("Lunch?")
+    app.text_area[0].input("Pizza\nSushi")
+    app.button[0].click().run()
+
+    app.radio[0].set_value("Sushi")
+    app.button[0].click().run()
+
+    lines = [element.value for element in app.markdown if " · " in element.value]
+    assert [line.split(" — ")[0] for line in lines] == ["Sushi", "Pizza"]

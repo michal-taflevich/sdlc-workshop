@@ -90,7 +90,7 @@ Added after the spec was revised on 2026-12-16.
 
 - [x] /sdlc:spec: approved 2026-12-16 after 5 questions
 - [x] /sdlc:plan: 2 tasks
-- [x] /sdlc:build: tasks 1-2 done
+- [x] /sdlc:build: tasks 1-3 done
 - [ ] /sdlc:test
 - [ ] /sdlc:review
 - [ ] /sdlc:code-simplify
@@ -107,3 +107,6 @@ Added after the spec was revised on 2026-12-16.
 - 2026-12-16 20:06 · task 2 GREEN core · `uv run python -m pytest tests/test_core.py -q` → 24 passed
 - 2026-12-16 20:06 · task 2 RED app · `uv run python -m pytest tests/test_app.py -q` → 1 failed (`test_results_list_marks_the_leader_with_a_trophy`), 3 passed (expected)
 - 2026-12-16 20:06 · task 2 GREEN · `uv run python -m pytest -q` → 32 passed; `uv run python -m ruff check .` → All checks passed! (the task 1 app assertion for the Sushi line now expects 🏆, per spec #8)
+- 2026-12-16 20:10 · task 3 RED · `uv run python -m pytest tests/test_core.py -q` → 1 collection error, `ranking` not yet defined; `uv run python -m pytest tests/test_app.py -q` → 1 failed (`test_results_list_is_sorted_by_votes`), 4 passed (expected)
+- 2026-12-16 20:10 · task 3 GREEN · `uv run python -m pytest -q` → 37 passed; `uv run python -m ruff check .` → E501 line too long in `app.py:43`
+- 2026-12-16 20:11 · task 3 GREEN · shortened the line; `uv run python -m pytest -q` → 37 passed; `uv run python -m ruff check .` → All checks passed!

@@ -1,6 +1,6 @@
 import pytest
 
-from poll.core import create_poll, leaders, percentages, tally, total_votes, vote
+from poll.core import create_poll, leaders, percentages, ranking, tally, total_votes, vote
 
 
 def make_poll():
@@ -158,5 +158,30 @@ def test_leaders_leaves_the_poll_unchanged():
     before = {**poll, "options": list(poll["options"]), "votes": dict(poll["votes"])}
 
     leaders(poll)
+
+    assert poll == before
+
+
+def test_ranking_lists_the_most_voted_option_first():
+    poll = poll_with_votes({"Pizza": 1, "Sushi": 3, "Salad": 2})
+
+    assert ranking(poll) == [("Sushi", 3), ("Salad", 2), ("Pizza", 1)]
+
+
+def test_ranking_keeps_creation_order_between_equal_counts():
+    poll = poll_with_votes({"Pizza": 1, "Sushi": 3, "Salad": 1})
+
+    assert ranking(poll) == [("Sushi", 3), ("Pizza", 1), ("Salad", 1)]
+
+
+def test_ranking_is_creation_order_with_no_votes():
+    assert ranking(make_poll()) == [("Pizza", 0), ("Sushi", 0), ("Salad", 0)]
+
+
+def test_ranking_leaves_the_poll_unchanged():
+    poll = poll_with_votes({"Pizza": 1, "Sushi": 2})
+    before = {**poll, "options": list(poll["options"]), "votes": dict(poll["votes"])}
+
+    ranking(poll)
 
     assert poll == before
